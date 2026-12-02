@@ -242,6 +242,24 @@ the *new_callable* argument to :func:`patch`.
       :attr:`~object.__class__` returns the class of the spec object. This
       allows mocks to pass :func:`isinstance` tests.
 
+      When *spec* is a class, the mock models the class itself, so call-matching
+      assertions such as :meth:`~Mock.assert_called_with` and
+      :meth:`~Mock.assert_called_once_with` validate arguments against
+      ``__init__`` rather than ``__call__``. To mock a callable instance so
+      that ``__call__`` is used instead, pass an instance of the class as
+      *spec* (or pass ``instance=True`` to :func:`create_autospec`):
+
+          >>> class Adder:
+          ...     def __init__(self, a):
+          ...         self.a = a
+          ...     def __call__(self, b, c):
+          ...         return self.a + b + c
+          ...
+          >>> mock = MagicMock(spec=Adder(1))
+          >>> mock(2, 3)
+          <MagicMock name='mock()' id='...'>
+          >>> mock.assert_called_once_with(2, 3)
+
       .. versionchanged:: 3.16
          :func:`dir` now works for a mock created with a tuple *spec*.
 
